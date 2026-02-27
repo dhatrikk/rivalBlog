@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  blogs    Blog[]
+  likes    Like[]
+  comments Comment[]
+}
+
+model Blog {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  content     String
+  summary     String?
+  isPublished Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userId  Int
+  user    User @relation(fields: [userId], references: [id])
+
+  likes    Like[]
+  comments Comment[]
+}
+
+model Like {
+  id     Int      @id @default(autoincrement())
+  userId Int
+  blogId Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  blog Blog @relation(fields: [blogId], references: [id])
+
+  @@unique([userId, blogId])
+}
+
+model Comment {
+  id     Int      @id @default(autoincrement())
+  blogId Int
+  userId Int
+  content String
+  createdAt DateTime @default(now())
+
+  blog Blog @relation(fields: [blogId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([blogId])
+  @@index([createdAt])
+}
